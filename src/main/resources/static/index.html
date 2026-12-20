@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LifeLane | Mumbai simulation</title><link rel="stylesheet" href="ui.css"></head>
+<body>
+<header><div class="wrap flex"><strong><i>✚</i> Life<span>Lane</span></strong>
+<nav><a href="#dispatch">Dispatch</a><a href="#driver">Driver</a><a href="#hospital">Hospital</a></nav>
+<small>TRAINING ONLY</small></div></header>
+<main class="wrap">
+<div class="flex"><h1 id="title">Dispatch console</h1><b class="tag" id="network">Connecting</b></div>
+<div id="counts">Loading the Mumbai street network…</div>
+<div class="grid">
+<section><div class="flex pad"><h2>Mumbai <em>· Road network</em></h2><small>SIMULATED · 10×</small></div>
+<div class="controls"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="fit">Fit route</button><button id="all">Full map</button></div>
+<canvas width="1500" height="1320" id="map" aria-label="Mumbai road map. Select a pickup by clicking or using the junction menu."></canvas>
+<div class="flex key"><span>🟢 Pickup leg</span><span>🔵 Hospital leg</span><span>🔴 Incident</span><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></div>
+</section>
+<aside class="pad">
+<div id="dispatch">
+<h2>New incident</h2><p>Click a road to set the pickup. Drag to explore the map.</p>
+<label>Find a street<input type="search" id="search" placeholder="Search Mumbai roads…" autocomplete="off"></label>
+<div id="results"></div>
+<label>Pickup point<select id="point"></select></label>
+<label>Required facility<select id="service"><option>General care</option><option>Cardiac care</option><option>Trauma care</option></select></label>
+<label>Traffic model<select id="traffic"><option>Normal</option><option selected>Busy main roads</option><option>East of 72.90° E</option></select></label>
+<label class="flex">Signal priority<input type="checkbox" id="priority" checked></label>
+<div class="panel" id="plan">Calculating route…</div>
+<button id="send" disabled>Dispatch ambulance →</button>
+</div>
+<div id="driver" hidden><h2>Driver console</h2><label>Vehicle<select id="unit"><option>A01</option><option>A02</option><option>A03</option><option>A04</option></select></label>
+<div class="panel" id="assignment"></div>
+<p>Optional GPS overlay for a private test. Everyone viewing this server can see your location during sharing. The simulated trip continues independently.</p>
+<button id="gps">Share device location</button><p id="gpsStatus" role="status"></p></div>
+<div id="hospital" hidden><h2>Hospital desk</h2><p>Each demo facility has one slot. Pausing blocks future assignments and keeps current trips active.</p><div id="slots"></div></div>
+<p id="error" role="alert"></p>
+</aside>
+</div>
+<section class="pad log"><div class="flex"><h2>Active trips</h2><em id="done"></em></div><div id="trips"></div></section>
+<footer>Simulation only. Facilities and vehicle positions are fictional. No emergency service is connected. GPS markers appear only inside the map area.</footer>
+</main><script src="ui.js"></script></body></html>

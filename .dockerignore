@@ -1,0 +1,6 @@
+classes/
+data/
+target/
+lib/
+.env
+*.log

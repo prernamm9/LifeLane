@@ -1,0 +1,63 @@
+x-common: &common
+  SERVER_ADDRESS: 0.0.0.0
+  SPRING_KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+  SPRING_DATA_REDIS_HOST: redis
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lifelane
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes: [pg:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL","pg_isready -U lifelane"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes: [cache:/data]
+  kafka:
+    image: apache/kafka:3.9.1
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,CONTROLLER:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_LOG_DIRS: /tmp/kraft-combined-logs
+      CLUSTER_ID: MkU3OEVBNTcwNTJENDM2Qk
+    volumes: [broker:/tmp/kraft-combined-logs]
+  dispatch:
+    build: .
+    ports: ["127.0.0.1:8080:8080"]
+    environment:
+      <<: *common
+      SPRING_PROFILES_ACTIVE: cluster
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/lifelane
+      SPRING_DATASOURCE_USERNAME: lifelane
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+    depends_on:
+      postgres: {condition: service_healthy}
+      kafka: {condition: service_started}
+  metrics:
+    build: .
+    ports: ["127.0.0.1:8081:8080"]
+    environment:
+      <<: *common
+      SPRING_PROFILES_ACTIVE: worker
+      SPRING_DATASOURCE_URL: jdbc:h2:mem:worker
+      SPRING_SQL_INIT_MODE: never
+      SPRING_WEB_RESOURCES_ADD_MAPPINGS: "false"
+    depends_on: [redis,kafka]
+volumes:
+  pg:
+  cache:
+  broker:

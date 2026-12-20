@@ -1,0 +1,8 @@
+classes/
+data/
+target/
+lib/
+.env
+*.log
+*.class
+__pycache__/
