@@ -224,7 +224,10 @@ function changeTab(){
  for(const a of document.querySelectorAll('nav a')){
   const name=a.hash.slice(1);
   $(name).hidden=name!==tab;a.classList.toggle('selected',name===tab);
-  if(name===tab)$('title').textContent=a.textContent+' console';
+  if(name===tab){
+   a.setAttribute('aria-current','page');
+   $('title').textContent=a.textContent+' console';
+  }else a.removeAttribute('aria-current');
  }
  window.scrollTo(0,0);if(state)focus();else draw();
 }
